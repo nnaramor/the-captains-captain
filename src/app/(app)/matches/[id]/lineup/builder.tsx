@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState, useTransition } from 'react';
+import { useId, useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -38,6 +38,7 @@ export function LineupBuilder({ matchId, rules, lines: initial, players, pairs, 
   pairNotes: Record<string, number>;
 }) {
   const router = useRouter();
+  const dndId = useId();
   const [lines, setLines] = useState(initial);
   const [selected, setSelected] = useState<{ id: string; from: Loc } | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
@@ -109,7 +110,7 @@ export function LineupBuilder({ matchId, rules, lines: initial, players, pairs, 
   });
 
   return (
-    <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+    <DndContext id={dndId} sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
       <p className="-mt-2 mb-3 text-xs text-ink-muted">Drag players onto lines, or tap a player then tap a slot. Tap a placed player then another slot to swap.</p>
 
       <div className="space-y-2">
@@ -230,12 +231,17 @@ function Chip({ player, dragId, selected, onTap, onRemove, issues = [] }: {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: dragId });
   return (
     <div ref={setNodeRef} {...attributes} {...listeners} className={cx('w-full touch-manipulation', isDragging && 'opacity-30')} style={{ maxWidth: onRemove ? undefined : 'fit-content' }}>
-      <ChipBody player={player} selected={selected} onTap={onTap} onRemove={onRemove} bad={issues.some((i) => i.severity === 'error')} />
+      <ChipBody player={player} selected={selected} onTap={onTap} onRemove={onRemove} compact={!!onRemove} bad={issues.some((i) => i.severity === 'error')} />
     </div>
   );
 }
 
-function ChipBody({ player: p, selected, onTap, onRemove, bad }: { player: BuilderPlayer; selected: boolean; onTap?: () => void; onRemove?: () => void; bad?: boolean }) {
+function shortName(n: string) {
+  const parts = n.trim().split(/\s+/);
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : n;
+}
+
+function ChipBody({ player: p, selected, onTap, onRemove, bad, compact }: { player: BuilderPlayer; selected: boolean; onTap?: () => void; onRemove?: () => void; bad?: boolean; compact?: boolean }) {
   return (
     <div
       role="button"
@@ -243,13 +249,13 @@ function ChipBody({ player: p, selected, onTap, onRemove, bad }: { player: Build
       onClick={onTap}
       title={p.availabilityNote ?? undefined}
       className={cx(
-        'flex min-h-11 select-none items-center gap-2 rounded-xl px-3 text-sm shadow-sm ring-1',
+        'flex min-h-11 select-none items-center gap-1.5 rounded-xl px-2.5 text-sm shadow-sm ring-1',
         selected ? 'bg-court text-white ring-court' : bad ? 'bg-red-50 ring-red-300' : 'bg-white ring-line',
         p.availability === 'no' && !selected && 'opacity-60',
       )}
     >
       <span className={cx('h-2.5 w-2.5 shrink-0 rounded-full', AV_DOT[String(p.availability)])} />
-      <span className="min-w-0 flex-1 truncate font-semibold">{p.name}</span>
+      <span className="min-w-0 flex-1 truncate font-semibold">{compact ? shortName(p.name) : p.name}</span>
       <span className={cx('text-xs', selected ? 'text-white/80' : 'text-ink-muted')}>{p.gender !== 'X' && p.gender}</span>
       <span className="font-mono text-xs font-bold">{fmtRating(p.ntrp)}{p.ntrp !== null && !p.ntrpOfficial && '*'}</span>
       {onRemove && (

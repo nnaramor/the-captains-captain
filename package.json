@@ -1,12 +1,18 @@
 {
-  "name": "scaffold",
+  "name": "the-captains-captain",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx scripts/seed.ts",
+    "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
+    "e2e": "mkdir -p e2e/shots && node e2e/tour.mjs && node e2e/interact.mjs",
+    "make-admin": "tsx scripts/make-admin.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

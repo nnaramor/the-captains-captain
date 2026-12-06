@@ -1,0 +1,31 @@
+import { login, check, BASE } from './lib.mjs';
+const { browser, page, errors } = await login('captain@example.com');
+await check(page, errors, '01-home');
+const go = async (loc) => { const before = page.url(); await loc.click(); await page.waitForURL((u) => u.toString() !== before); await page.waitForLoadState('networkidle'); };
+const visit = async (path, name) => { await page.goto(BASE + path); await page.waitForLoadState('networkidle'); await check(page, errors, name); };
+await visit('/teams', '02-teams');
+await go(page.locator('text=Deuce Bigalows 3.5').first()); await check(page, errors, '03-team');
+const teamUrl = page.url();
+await visit(new URL(teamUrl).pathname + '/availability', '04-availability');
+// a past match
+await page.goto(teamUrl);
+await go(page.locator('a[href^="/matches/"]').first()); await check(page, errors, '05-match-past');
+const pastMatch = new URL(page.url()).pathname;
+await visit(pastMatch + '/history', '06-history');
+// upcoming match lineup (Dec 13)
+await page.goto(teamUrl);
+await go(page.locator('a[href^="/matches/"]').nth(5)); await check(page, errors, '07-match-upcoming');
+await visit(new URL(page.url()).pathname + '/lineup', '08-lineup');
+await visit('/people', '09-people');
+await visit('/people?q=wall', '10-people-search-alias');
+await visit('/people?tab=notes&q=lefty', '11-notes-search');
+await page.goto(BASE + '/people?q=vik'); await go(page.locator('a[href^="/people/"]').first()); await check(page, errors, '12-person');
+await visit('/play', '13-play');
+await go(page.locator('a[href^="/play/"]').first()); await check(page, errors, '14-session');
+await page.goto(BASE + '/play'); await go(page.locator('a[href^="/play/"]').nth(1)); await check(page, errors, '15-session2');
+await visit('/admin', '16-admin');
+await page.goto(BASE + '/teams'); await go(page.locator('text=Net Gains 7.0 Mixed').first());
+await go(page.locator('a[href^="/matches/"]').nth(4));
+await visit(new URL(page.url()).pathname + '/lineup', '17-lineup-mixed');
+console.log(errors.length ? errors.join('\n') : 'NO ERRORS');
+await browser.close();
