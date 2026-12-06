@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Light, high-contrast palette: it's read courtside in sunlight. */
+@theme {
+  --color-court: #1f5d3a;
+  --color-court-dark: #154229;
+  --color-court-soft: #e6f0ea;
+  --color-ball: #d9f24a;
+  --color-ink: #14181b;
+  --color-ink-muted: #5b6670;
+  --color-line: #e3e7ea;
+  --color-surface: #ffffff;
+  --color-canvas: #f4f6f5;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body { background: var(--color-canvas); color: var(--color-ink); }
+input, select, textarea, button { font-size: 16px; } /* no iOS zoom-on-focus */
